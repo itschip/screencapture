@@ -4,6 +4,18 @@ A FiveM resource for capturing screenshots and recording videos from a player's 
 
 ---
 
+## Game view requirements
+
+Screenshots, video recordings, live streams, and the React capture hook use FiveM's built-in `CfxGameViewRenderer`.
+Clients need WebGL 2 and a FiveM version that exposes this global in NUI. Older clients receive an error when capture starts.
+
+`@screencapture/gameview` keeps its `createGameView(canvas)`, `resize(width, height)`, and `dispose()` methods.
+Callers should wait for game frames before encoding or starting a stream, as the game NUI does.
+Call `dispose()` when finished to remove the canvas and release the renderer.
+
+Run `pnpm --filter @screencapture/gameview test` with Node.js 18 or newer for the mocked renderer and NUI tests.
+Verifying captured game pixels requires a FiveM client.
+
 ## Screenshots
 
 ### `serverCapture` — server-side export
