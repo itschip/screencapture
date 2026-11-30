@@ -130,7 +130,7 @@ export function registerImageHandlers() {
       }
       // The chunk count and byte limit together cap the assembled payload at 32 MiB.
       if (data.length > IMAGE_CHUNK_BYTES || Buffer.byteLength(data, 'utf8') > IMAGE_CHUNK_BYTES) {
-        return ack(false, 'Image chunk exceeds the 256 KiB limit');
+        return ack(false, `Image chunk exceeds the ${IMAGE_CHUNK_BYTES / 1024} KiB limit`);
       }
 
       let pending = pendingImages.get(token);

@@ -3,7 +3,7 @@ import { LiveStreamStatus, ScreenshotCreatedBody } from "../types";
 import { uniqueId } from "../event";
 import { IMAGE_CHUNK_BYTES, MAX_IMAGE_UPLOAD_BYTES } from '../../image-upload-limits';
 
-const imagesBps = parseInt(GetResourceMetadata(GetCurrentResourceName(), 'images_bps', 0), 10) || 500000;
+const imagesBps = parseInt(GetResourceMetadata(GetCurrentResourceName(), 'images_bps', 0), 10) || 250000;
 const streamBps = parseInt(GetResourceMetadata(GetCurrentResourceName(), 'stream_bps', 0), 10) || 5000000;
 const streamAckTimeout = 60000;
 

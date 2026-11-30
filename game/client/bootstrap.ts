@@ -75,8 +75,8 @@ async function requestScreenshotUpload(
   callback: RequestScreenshotUploadCB,
 ) {
   const isOptions = typeof optionsOrCB === 'object' && optionsOrCB !== null;
-  const realOptions = isOptions
-    ? (optionsOrCB as CaptureRequest)
+  const realOptions: CaptureRequest = isOptions
+    ? { ...optionsOrCB, encoding: optionsOrCB.encoding ?? 'webp' }
     : ({ headers: {}, encoding: 'webp' } as CaptureRequest);
   const realCallback = isOptions ? (callback as RequestScreenshotUploadCB) : (optionsOrCB as RequestScreenshotUploadCB);
 
