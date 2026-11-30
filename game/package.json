@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/*.test.cjs",
     "build": "node scripts/esbuild.config.js",
     "build:client": "esbuild client/client.ts --bundle --platform=neutral --outfile=dist/client.js",
     "build:server": "esbuild server/server.ts --bundle --platform=node --outfile=dist/server.js"

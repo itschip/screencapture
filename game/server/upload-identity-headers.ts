@@ -1,4 +1,6 @@
 const DISABLED_VALUES = new Set(['0', 'false', 'no', 'off']);
+const SERVER_NAME_HEADER = 'X-Screencapture-Server-Name';
+const SERVER_NAME_HEADER_LOWERCASE = SERVER_NAME_HEADER.toLowerCase();
 
 function normalizeHeaders(headers?: HeadersInit): Record<string, string> {
   if (!headers) return {};
@@ -43,25 +45,45 @@ export function formatUploadErrorMessage(kind: 'image' | 'video', url: string, e
 }
 
 function getServerName(): string | undefined {
-  const projectName = GetConvar('sv_projectName', '').trim();
+  const projectName = toAsciiServerName(GetConvar('sv_projectName', ''));
   if (projectName) return projectName;
 
-  const hostname = GetConvar('sv_hostname', '').trim();
+  const hostname = toAsciiServerName(GetConvar('sv_hostname', ''));
   return hostname || undefined;
 }
 
+function toAsciiServerName(value: string): string {
+  // Decompose accented letters so their ASCII bases survive the filter.
+  return value
+    .normalize('NFD')
+    .replace(/[^\x20-\x7E]/g, '')
+    .replace(/ +/g, ' ')
+    .trim();
+}
+
 export function createUploadHeaders(url: string, headers?: HeadersInit): Record<string, string> {
-  const customHeaders = normalizeHeaders(headers);
-  if (!isUploadIdentityHeadersEnabled()) return customHeaders;
+  const customHeaders = { ...normalizeHeaders(headers) };
+  let serverName: string | undefined;
+  for (const [name, value] of Object.entries(customHeaders)) {
+    if (name.toLowerCase() !== SERVER_NAME_HEADER_LOWERCASE) continue;
+
+    serverName = toAsciiServerName(String(value));
+    delete customHeaders[name];
+  }
+
+  if (!isUploadIdentityHeadersEnabled()) {
+    if (serverName) customHeaders[SERVER_NAME_HEADER] = serverName;
+    return customHeaders;
+  }
 
   const resourceName = GetCurrentResourceName();
   const resourceVersion = GetResourceMetadata(resourceName, 'version', 0) || 'unknown';
-  const serverName = getServerName();
+  serverName ??= getServerName();
   const uploadHost = getUploadHost(url);
 
   return {
     'User-Agent': `screencapture/${resourceVersion}`,
-    ...(serverName && { 'X-Screencapture-Server-Name': serverName }),
+    ...(serverName && { [SERVER_NAME_HEADER]: serverName }),
     ...(uploadHost && { 'X-Screencapture-Upload-Host': uploadHost }),
     'X-Screencapture-Resource': resourceName,
     ...customHeaders,
