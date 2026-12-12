@@ -21,7 +21,7 @@ type CaptureRequest = {
 };
 
 export class Capture {
-  #gameView: any;
+  #gameView: ReturnType<typeof createGameView> | null = null;
   #canvas: HTMLCanvasElement | null = null;
   #queue: Promise<void> = Promise.resolve();
 
