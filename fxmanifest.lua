@@ -1,6 +1,6 @@
 fx_version 'bodacious'
 
-version '0.17.2'
+version '0.18.0'
 
 game "gta5"
 
