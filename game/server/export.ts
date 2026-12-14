@@ -289,20 +289,22 @@ global.exports(
     const playerSource = validatePlayerSource(source, 'remoteUpload');
     if (!playerSource) return;
 
+    const opts = {
+      ...options,
+      encoding: options.encoding ?? 'webp',
+    };
+
     const token = uploadStore.addUpload(
       createRegularUploadData({
         callback: callback,
         isRemote: true,
-        remoteConfig: {
-          ...options,
-          encoding: options.encoding ?? 'webp',
-        },
+        remoteConfig: opts,
         url,
         dataType,
       }),
     );
 
-    emitNetToPlayer('screencapture:captureScreen', playerSource, token, options, dataType);
+    emitNetToPlayer('screencapture:captureScreen', playerSource, token, opts, dataType);
   },
 );
 
